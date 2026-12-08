@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TikTok LIVE Mobile Studio (Android)</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f0f12;
+      color: #f5f5f7;
+      display: flex;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+    .card {
+      max-width: 720px;
+      width: 100%;
+      background: #18181d;
+      border: 1px solid #2b2b34;
+      border-radius: 16px;
+      padding: 32px;
+    }
+    h1 { margin-top: 0; color: #ffffff; }
+    .badge {
+      display: inline-block;
+      background: #fe2c55;
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    ul { line-height: 1.7; color: #d1d1db; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+    a.btn {
+      text-decoration: none;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+    .primary { background: #fe2c55; color: #fff; }
+    .secondary { background: #262630; color: #fff; border: 1px solid #383846; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <span class="badge">ANDROID • KOTLIN • RTMP</span>
+    <h1>TikTok LIVE Mobile Studio</h1>
+    <p>Application Android dédiée à la capture d'écran mobile avec audio interne/micro et overlays texte pour diffuser vers TikTok LIVE via RTMP.</p>
+    <ul>
+      <li>Capture d'écran native via Android MediaProjection (720x1280, 1080x1920, 1280x720)</li>
+      <li>Encodage matériel H.264 / AAC via RootEncoder</li>
+      <li>Audio flexible : Micro, Son interne du jeu (Android 10+) ou Mixage</li>
+      <li>Overlay texte modifiable en direct et notification de contrôle en arrière-plan</li>
+    </ul>
+    <div class="actions">
+      <a class="btn primary" href="https://github.com/BerNaz-code/tiktok-live-mobile-studio/actions" target="_blank">Télécharger l'APK (GitHub Actions)</a>
+      <a class="btn secondary" href="https://github.com/BerNaz-code/tiktok-live-mobile-studio" target="_blank">Voir le code source sur GitHub</a>
+    </div>
+  </main>
+</body>
+</html>

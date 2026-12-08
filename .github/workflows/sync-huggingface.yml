@@ -1,0 +1,86 @@
+name: Sync to Hugging Face
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+    inputs:
+      repo_name:
+        description: "Nom du depot sur Hugging Face"
+        required: false
+        default: "tiktok-live-mobile-studio"
+      repo_type:
+        description: "Type de depot Hugging Face (space ou model)"
+        required: false
+        default: "space"
+        type: choice
+        options:
+          - space
+          - model
+
+jobs:
+  sync-hf:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check HF_TOKEN secret
+        id: check_token
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          if [ -z "$HF_TOKEN" ]; then
+            echo "HF_TOKEN non configure. Ajoute ton token d'ecriture Hugging Face dans Settings > Secrets and variables > Actions > New repository secret (nom: HF_TOKEN)."
+            echo "has_token=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_token=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup Python
+        if: steps.check_token.outputs.has_token == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install huggingface_hub
+        if: steps.check_token.outputs.has_token == 'true'
+        run: pip install --quiet huggingface_hub
+
+      - name: Create and sync Hugging Face repository
+        if: steps.check_token.outputs.has_token == 'true'
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_REPO_NAME: ${{ github.event.inputs.repo_name || 'tiktok-live-mobile-studio' }}
+          HF_REPO_TYPE: ${{ github.event.inputs.repo_type || 'space' }}
+        run: |
+          python - << 'EOF'
+          import os
+          from huggingface_hub import HfApi
+
+          api = HfApi(token=os.environ["HF_TOKEN"])
+          username = api.whoami()["name"]
+          repo_name = os.environ.get("HF_REPO_NAME") or "tiktok-live-mobile-studio"
+          repo_type = os.environ.get("HF_REPO_TYPE") or "space"
+          repo_id = f"{username}/{repo_name}"
+
+          create_kwargs = {
+              "repo_id": repo_id,
+              "repo_type": repo_type,
+              "exist_ok": True,
+          }
+          if repo_type == "space":
+              create_kwargs["space_sdk"] = "static"
+
+          api.create_repo(**create_kwargs)
+          api.upload_folder(
+              folder_path=".",
+              repo_id=repo_id,
+              repo_type=repo_type,
+              ignore_patterns=[".git/*", ".git", ".github/*"],
+              commit_message="Sync from GitHub: TikTok LIVE Mobile Studio",
+          )
+
+          prefix = "spaces/" if repo_type == "space" else ""
+          print(f"Synchronisation reussie : https://huggingface.co/{prefix}{repo_id}")
+          EOF
